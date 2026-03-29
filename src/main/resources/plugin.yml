@@ -1,0 +1,12 @@
+name: SlotMachine
+version: 1.0.0
+main: de.slotmachine.SlotMachine
+api-version: 1.21
+authors: [SlotMachine]
+description: Slot Machine Plugin
+
+commands:
+  slotmachine:
+    description: Platziert eine Slot Machine
+    usage: /slotmachine
+    aliases: [sm]
