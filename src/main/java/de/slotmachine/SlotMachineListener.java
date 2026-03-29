@@ -248,11 +248,14 @@ public class SlotMachineListener implements Listener {
         player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING,
             player.getLocation().add(0, 1, 0), 40, 0.5, 0.5, 0.5, 0.3);
 
-        // Nach 2 Sekunden: Inventar schließen & Item geben
+        // Nach 2 Sekunden: Item geben (egal ob Inventar offen oder zu)
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            player.closeInventory();
+            // Inventar schließen falls noch offen
+            if (player.getOpenInventory().getTopInventory().equals(session.inventory)) {
+                player.closeInventory();
+            }
 
-            // Item ins Inventar
+            // Item direkt ins Spieler-Inventar
             if (result != null && result.getType() != Material.AIR) {
                 HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(result.clone());
                 // Wenn kein Platz: auf den Boden droppen
@@ -264,6 +267,7 @@ public class SlotMachineListener implements Listener {
                     formatName(result.getType()) + " §fgewonnen!");
             }
 
+            session.finished = true;
             cleanup(player.getUniqueId());
         }, 40L); // 2 Sekunden
     }
@@ -290,11 +294,12 @@ public class SlotMachineListener implements Listener {
         if (session == null) return;
         if (!e.getInventory().equals(session.inventory)) return;
 
-        // Wenn mitten in der Animation geschlossen: stoppen
-        if (!session.finished) {
-            if (session.task != null) session.task.cancel();
+        // Spin läuft weiter – Spieler darf das Inventar schließen!
+        // Nur aufräumen wenn der Spin schon fertig war
+        if (session.finished) {
             cleanup(uuid);
         }
+        // Sonst: session bleibt bestehen, spin läuft im Hintergrund weiter
     }
 
     // ════════════════════════════════════════════════════════════
